@@ -1,6 +1,7 @@
 const express = require('express');
 const bcrypt = require('bcrypt');
 const User = require('./user');
+const { addProduct, getAllProducts } = require('./productcontroller');
 const router = express.Router();
 
 // Register
@@ -25,5 +26,9 @@ router.post('/login', async (req, res) => {
   }
   res.json({ message: 'Login successful', user });
 });
+
+// Products
+router.get('/products', getAllProducts);
+router.post('/products', addProduct);
 
 module.exports = router;

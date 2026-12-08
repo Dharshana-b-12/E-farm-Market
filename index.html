@@ -50,6 +50,16 @@
   </main>
 
   <section id="products-section" class="hidden">
+    <div class="modal-section">
+      <h3>List Fresh Produce</h3>
+      <form onsubmit="handleAddProduct(event)">
+        <input type="text" id="prod-title" placeholder="Product Name (e.g. Organic Tomatoes)" required>
+        <input type="text" id="prod-desc" placeholder="Description" required>
+        <input type="number" id="prod-price" placeholder="Price ($)" required>
+        <button type="submit" class="btn">Add Product</button>
+      </form>
+      <p id="prod-msg"></p>
+    </div>
     <h2 style="text-align:center; margin-top:20px;">Available Fresh Produce</h2>
     <div id="product-list" class="product-grid"></div>
   </section>
@@ -120,6 +130,27 @@
       });
       const data = await res.json();
       document.getElementById('login-msg').innerText = res.ok ? `Welcome back, ${data.user.name}!` : (data.error || 'Login failed');
+    }
+
+    async function handleAddProduct(e) {
+      e.preventDefault();
+      const res = await fetch('/api/products', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: document.getElementById('prod-title').value,
+          description: document.getElementById('prod-desc').value,
+          price: Number(document.getElementById('prod-price').value)
+        })
+      });
+      if (res.ok) {
+        document.getElementById('prod-msg').innerText = 'Product added!';
+        e.target.reset();
+        loadProducts();
+      } else {
+        const err = await res.json();
+        document.getElementById('prod-msg').innerText = err.error || 'Failed to add product';
+      }
     }
 
     async function loadProducts() {

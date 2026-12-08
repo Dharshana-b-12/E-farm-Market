@@ -1,8 +1,7 @@
-const Product = require('../models/Product');
+const Product = require('./product');
 
 exports.addProduct = async (req, res) => {
-  const { title, description, price, image } = req.body;
-  const farmerId = req.user.id;
+  const { title, description, price, image, farmerId } = req.body;
   try {
     const product = await Product.create({ title, description, price, image, farmerId });
     res.status(201).json(product);
@@ -12,6 +11,10 @@ exports.addProduct = async (req, res) => {
 };
 
 exports.getAllProducts = async (req, res) => {
-  const products = await Product.find().populate('farmerId', 'name');
-  res.json(products);
+  try {
+    const products = await Product.find().populate('farmerId', 'name');
+    res.json(products);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 };
